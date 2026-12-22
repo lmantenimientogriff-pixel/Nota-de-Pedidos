@@ -314,7 +314,7 @@ body.modo-lectura .btn-edit{display:none!important}
   <div class="hleft">
     <span class="logo-badge">GRIFFOULIERE</span>
     <span class="htitle">Notas de Pedido</span>
-    <span class="hsub">Tablero de gestión · mostrando 2026 en adelante · <span title="Versión del tablero">v13.11.26-b</span></span>
+    <span class="hsub">Tablero de gestión · mostrando 2026 en adelante · <span title="Versión del tablero">v22.12.26-b</span></span>
   </div>
   <div class="user-bar">
     <span class="uname" id="userNombre">—</span>
@@ -401,6 +401,8 @@ body.modo-lectura .btn-edit{display:none!important}
     <div class="tab" id="tab-btn-matafuegos" onclick="goToTab('matafuegos')"><i class="ti ti-fire-extinguisher"></i> Matafuegos</div>
     <div class="tab" id="tab-btn-manguerotes" onclick="goToTab('manguerotes')"><i class="ti ti-circle-dashed"></i> Manguerotes</div>
     <div class="tab" id="tab-btn-pernos" onclick="goToTab('pernos')"><i class="ti ti-tool"></i> Pernos</div>
+    <div class="tab" id="tab-btn-enganche" onclick="goToTab('enganche')"><i class="ti ti-link"></i> Enganche</div>
+    <div class="tab" id="tab-btn-izaje" onclick="goToTab('izaje')"><i class="ti ti-anchor"></i> Izaje</div>
     <div class="tab" id="tab-btn-log" onclick="goToTab('log')" style="display:none"><i class="ti ti-history"></i> Log de cambios</div>
     <div class="tab" id="tab-btn-usuarios" onclick="goToTab('usuarios')" style="display:none"><i class="ti ti-users"></i> Usuarios</div>
   </div>
@@ -520,7 +522,7 @@ body.modo-lectura .btn-edit{display:none!important}
           <option value="">Todas</option>
           <option value="MATAFUEGO">Matafuego</option>
           <option value="IZAJE">Elemento de izaje</option>
-          <option value="ENGANCHE">Perno de enganche</option>
+          <option value="ENGANCHE">Enganche (perno / plato)</option>
           <option value="SUPERCHUPA">Perno superchupa</option>
           <option value="MANOVACUOMETRO">Manovacuómetro</option>
           <option value="VALVULA_PSV">Válvula PSV</option>
@@ -533,7 +535,7 @@ body.modo-lectura .btn-edit{display:none!important}
       </div>
     </div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px">
-      Se carga automáticamente desde "Gestionar" cuando el Artículo de la nota se reconoce como matafuego, elemento de izaje, perno de enganche o perno superchupa. La clasificación por palabra clave todavía está en ajuste.
+      Se carga automáticamente desde "Gestionar" cuando el Artículo de la nota se reconoce como matafuego, elemento de izaje, perno o plato de enganche, perno superchupa o manguerote. La clasificación por palabra clave todavía está en ajuste.
     </div>
     <div id="trazabilidadContent"><div class="loading"><div class="spinner"></div>Cargando…</div></div>
   </div>
@@ -624,14 +626,14 @@ body.modo-lectura .btn-edit{display:none!important}
     <div id="manguerotesContent"><div class="loading"><div class="spinner"></div>Cargando…</div></div>
   </div>
 
-  <!-- ===== TAB PERNOS (pernos y tuercas superchupa + pernos de enganche) ===== -->
+  <!-- ===== TAB PERNOS (pernos y tuercas de tapa superchupa) ===== -->
   <div class="tcontent" id="tab-pernos">
     <div class="filters-bar" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
       <div class="fgrid" style="flex:1">
         <div class="fi"><label>N° elemento</label><input type="text" id="filPernoNumero" oninput="renderPernos()" placeholder="Buscar N°..."></div>
         <div class="fi"><label>Tipo</label>
           <select id="filPernoTipo" onchange="renderPernos()">
-            <option value="">Todos</option><option>PERNO SUPERCHUPA</option><option>TUERCA SUPERCHUPA</option><option>PERNO ENGANCHE</option>
+            <option value="">Todos</option><option>PERNO SUPERCHUPA</option><option>TUERCA SUPERCHUPA</option>
           </select></div>
         <div class="fi"><label>Material</label>
           <select id="filPernoMaterial" onchange="renderPernos()">
@@ -652,6 +654,59 @@ body.modo-lectura .btn-edit{display:none!important}
     </div>
     <div id="kpisPernos"></div>
     <div id="pernosContent"><div class="loading"><div class="spinner"></div>Cargando…</div></div>
+  </div>
+
+  <!-- ===== TAB ENGANCHE (pernos de enganche / king pin y platos de enganche / quinta rueda) ===== -->
+  <div class="tcontent" id="tab-enganche">
+    <div class="filters-bar" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+      <div class="fgrid" style="flex:1">
+        <div class="fi"><label>N° de serie</label><input type="text" id="filEngNumero" oninput="renderEnganche()" placeholder="Buscar N°..."></div>
+        <div class="fi"><label>Tipo</label>
+          <select id="filEngTipo" onchange="renderEnganche()">
+            <option value="">Todos</option><option value="PERNO ENGANCHE">Perno de enganche</option><option value="PLATO ENGANCHE">Plato de enganche</option>
+          </select></div>
+        <div class="fi"><label>Estado</label>
+          <select id="filEngEstado" onchange="renderEnganche()">
+            <option value="">Todos</option><option>COLOCADO</option><option>EN STOCK</option><option>RETIRADO</option><option>BAJA</option>
+          </select></div>
+        <div class="fi"><label>Unidad</label><input type="text" id="filEngUnidad" oninput="renderEnganche()" placeholder="Patente / interno..."></div>
+      </div>
+      <div class="ebtns">
+        <button onclick="exportarEngancheExcel()"><i class="ti ti-file-spreadsheet"></i> Excel</button>
+        <button onclick="cargarTablaEnganche()"><i class="ti ti-refresh"></i> Actualizar</button>
+        <button class="primary" onclick="abrirModalPernoNuevo('enganche')"><i class="ti ti-plus"></i> Nuevo elemento</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">
+      Se completa sola desde "Gestionar" al cerrar como CUMPLIDO una nota de perno de enganche (king pin) o de plato de enganche (quinta rueda): N° de serie, unidad, N° retirado y certificado.
+    </div>
+    <div id="kpisEnganche"></div>
+    <div id="engancheContent"><div class="loading"><div class="spinner"></div>Cargando…</div></div>
+  </div>
+
+  <!-- ===== TAB IZAJE (elementos de izaje, desde los registros de Trazabilidad) ===== -->
+  <div class="tcontent" id="tab-izaje">
+    <div class="filters-bar" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+      <div class="fgrid" style="flex:1">
+        <div class="fi"><label>N° de identificación</label><input type="text" id="filIzNumero" oninput="renderIzaje()" placeholder="Buscar N°..."></div>
+        <div class="fi"><label>Tipo</label><select id="filIzTipo" onchange="renderIzaje()"><option value="">Todos</option></select></div>
+        <div class="fi"><label>Vencimiento del certificado</label>
+          <select id="filIzVenc" onchange="renderIzaje()">
+            <option value="">Todos</option><option>VIGENTE</option><option>PRÓXIMO A VENCER</option><option>VENCIDO</option><option>SIN FECHA</option>
+          </select></div>
+        <div class="fi"><label>Equipo / patente</label><input type="text" id="filIzEquipo" oninput="renderIzaje()" placeholder="Buscar..."></div>
+      </div>
+      <div class="ebtns">
+        <button onclick="exportarIzajeExcel()"><i class="ti ti-file-spreadsheet"></i> Excel</button>
+        <button class="primary" onclick="cargarTablaIzaje()"><i class="ti ti-refresh"></i> Actualizar</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">
+      Un renglón por elemento (su última entrega). Se completa desde "Gestionar" al cerrar como CUMPLIDO una nota de eslinga, grillete, cadena o cincha de izaje.
+      "Próximo a vencer" = el certificado vence dentro de los próximos 30 días (mismo criterio que Matafuegos).
+    </div>
+    <div id="kpisIzaje"></div>
+    <div id="izajeContent"><div class="loading"><div class="spinner"></div>Cargando…</div></div>
   </div>
 
   <!-- ===== TAB LOG DE CAMBIOS (solo ADMINISTRADOR / PROPIETARIO) ===== -->
@@ -883,7 +938,7 @@ body.modo-lectura .btn-edit{display:none!important}
     <div class="row2">
       <div class="field"><label>N° de elemento</label><input type="text" id="pernoNumero"></div>
       <div class="field"><label>Tipo</label>
-        <select id="pernoTipo"><option>PERNO SUPERCHUPA</option><option>TUERCA SUPERCHUPA</option><option>PERNO ENGANCHE</option></select></div>
+        <select id="pernoTipo"></select></div>
     </div>
     <div class="row2">
       <div class="field"><label>Material</label>
@@ -1145,7 +1200,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /*******************************************************
  * TABS
  *******************************************************/
-const TABS_EDICION = ['graficos', 'kpi', 'trazabilidad', 'matafuegos', 'manguerotes', 'pernos'];
+const TABS_EDICION = ['graficos', 'kpi', 'trazabilidad', 'matafuegos', 'manguerotes', 'pernos', 'enganche', 'izaje'];
 function esSoloLectura() { return !!currentUser && currentUser.rol === 'SOLO LECTURA'; }
 
 function goToTab(id) {
@@ -1166,6 +1221,8 @@ function goToTab(id) {
   if (id === 'matafuegos') cargarTablaMatafuegos();
   if (id === 'manguerotes') cargarTablaManguerotes();
   if (id === 'pernos') cargarTablaPernos();
+  if (id === 'enganche') cargarTablaEnganche();
+  if (id === 'izaje') cargarTablaIzaje();
   if (id === 'log') cargarLog();
   if (id === 'usuarios') cargarUsuarios();
 }
@@ -2143,13 +2200,13 @@ function isoDesdeDDMMYYYY(str) {
   return partes[2] + '-' + partes[1] + '-' + partes[0];
 }
 
-const NOMBRE_CATEGORIA_TRAZ = { MATAFUEGO: 'Matafuego', IZAJE: 'Elemento de izaje', ENGANCHE: 'Perno de enganche', SUPERCHUPA: 'Perno superchupa', MANOVACUOMETRO: 'Manovacuómetro', VALVULA_PSV: 'Válvula PSV', MANGUEROTE: 'Manguerote' };
+const NOMBRE_CATEGORIA_TRAZ = { MATAFUEGO: 'Matafuego', IZAJE: 'Elemento de izaje', ENGANCHE: 'Enganche', SUPERCHUPA: 'Perno superchupa', MANOVACUOMETRO: 'Manovacuómetro', VALVULA_PSV: 'Válvula PSV', MANGUEROTE: 'Manguerote' };
 const MAX_UNIDADES_TRAZ = 30;
 
 // Campos de cada FICHA DE UNIDAD por categoría. Todos son obligatorios en CUMPLIDO.
 const CAMPOS_UNIDAD_TRAZ = {
   MATAFUEGO:      ['entrega', 'recambio', 'patente', 'vencRecarga', 'vencPrueba'],
-  IZAJE:          ['entrega', 'fechaCert', 'nCert'],
+  IZAJE:          ['entrega', 'patente', 'fechaCert', 'vencPrueba', 'nCert'],
   ENGANCHE:       ['entrega', 'recambio', 'patente', 'fechaCert', 'nCert'],
   SUPERCHUPA:     ['entrega', 'recambio', 'patente', 'fechaCert', 'nCert'],
   MANOVACUOMETRO: ['entrega', 'fechaCert'],
@@ -2158,12 +2215,14 @@ const CAMPOS_UNIDAD_TRAZ = {
 };
 function labelCampoTraz(cat, campo) {
   const L = {
-    entrega: { MATAFUEGO: 'N° de matafuego que entrega', MANGUEROTE: 'N° de manguerote que se entrega', _: 'N° de elemento' },
+    entrega: { MATAFUEGO: 'N° de matafuego que entrega', MANGUEROTE: 'N° de manguerote que se entrega', ENGANCHE: 'N° de serie del que se coloca',
+      IZAJE: 'N° de identificación del elemento', _: 'N° de elemento' },
     recambio: { MATAFUEGO: 'N° de matafuego que recambia', MANGUEROTE: 'N° de manguerote viejo (NA si no hay)',
-      SUPERCHUPA: 'N° del elemento retirado (NA si no hay)', ENGANCHE: 'N° del perno retirado (NA si no hay)', _: 'N° que recambia' },
-    patente: { SUPERCHUPA: 'Unidad que lo recibe (patente / interno)', ENGANCHE: 'Unidad que lo recibe (patente / interno)', _: 'Patente de la unidad que lo recibe' },
+      SUPERCHUPA: 'N° del elemento retirado (NA si no hay)', ENGANCHE: 'N° de serie del retirado (NA si no hay)', _: 'N° que recambia' },
+    patente: { SUPERCHUPA: 'Unidad que lo recibe (patente / interno)', ENGANCHE: 'Unidad que lo recibe (patente / interno)',
+      IZAJE: 'Equipo / patente donde se usa', _: 'Patente de la unidad que lo recibe' },
     vencRecarga: { _: 'Fecha vencimiento recarga' },
-    vencPrueba: { _: 'Fecha vencimiento prueba' },
+    vencPrueba: { IZAJE: 'Vencimiento del certificado', _: 'Fecha vencimiento prueba' },
     fechaCert: { SUPERCHUPA: 'Fecha de certificación/ensayo', _: 'Fecha de certificación' },
     nCert: { _: 'N° de certificado' }
   };
@@ -2196,7 +2255,7 @@ function buscarMangueroteCache(numero) {
 const esCategoriaPerno = (cat) => cat === 'SUPERCHUPA' || cat === 'ENGANCHE';
 function tipoPernoDesdeTexto(articulo, cat) {
   const t = String(articulo || '').toUpperCase();
-  if (cat === 'ENGANCHE') return 'PERNO ENGANCHE';
+  if (cat === 'ENGANCHE') return /PLATO|QUINTA RUEDA|5TA RUEDA|5° RUEDA|0303691019|0303691018/.test(t) ? 'PLATO ENGANCHE' : 'PERNO ENGANCHE';
   if (t.includes('TUERCA') || t.includes('0302701324')) return 'TUERCA SUPERCHUPA';
   return 'PERNO SUPERCHUPA';
 }
@@ -2415,7 +2474,7 @@ function evaluarUnidades() {
       if (!pr) { out.nivelEntrega = 'warn'; out.txtEntrega = 'No está en el registro: se da de alta como ' + tipo + ' nuevo.'; }
       else if (pr.estado === 'BAJA') { out.nivelEntrega = 'error'; out.txtEntrega = 'Este elemento está dado de BAJA.'; }
       else if (pr.estado === 'COLOCADO' && Number(pr.filaNota) !== Number(filaEnEdicion.fila)) {
-        out.nivelEntrega = 'error'; out.txtEntrega = 'Ya figura COLOCADO en ' + (pr.unidad || 's/d') + ' (NP ' + (pr.np || 's/d') + '). Si se retiró, corregí su estado en la pestaña Pernos.';
+        out.nivelEntrega = 'error'; out.txtEntrega = 'Ya figura COLOCADO en ' + (pr.unidad || 's/d') + ' (NP ' + (pr.np || 's/d') + '). Si se retiró, corregí su estado en la pestaña ' + (esTipoEnganche(tipo) ? 'Enganche' : 'Pernos') + '.';
       } else { out.txtEntrega = 'Registrado: ' + (pr.material || 's/material') + ', ' + pr.estado + ', cert. ' + (pr.nCertificado || 's/d') + '.'; }
     }
 
@@ -2896,6 +2955,7 @@ function pernosFiltrados() {
   const unidad = document.getElementById('filPernoUnidad').value.trim().toLowerCase();
   const lote = document.getElementById('filPernoLote').value.trim().toLowerCase();
   return pernosCache.filter(x => {
+    if (esTipoEnganche(x.tipo)) return false; // los de enganche van en su pestaña
     if (lote && !String(x.lote || '').toLowerCase().includes(lote)) return false;
     if (numero && !normalizarNumero(x.numero).includes(numero)) return false;
     if (tipo && x.tipo !== tipo) return false;
@@ -2979,6 +3039,231 @@ function exportarPernosExcel() {
   XLSX.writeFile(wb, 'pernos_' + new Date().toISOString().slice(0, 10) + '.xlsx');
 }
 
+/*******************************************************
+ * TAB ENGANCHE — pernos de enganche (king pin) y platos de
+ * enganche (quinta rueda). Usa el mismo registro maestro que
+ * los pernos (hoja "Pernos"), con tipo PERNO ENGANCHE o
+ * PLATO ENGANCHE. Se alimenta solo desde la Trazabilidad.
+ *******************************************************/
+const TIPOS_ENGANCHE = ['PERNO ENGANCHE', 'PLATO ENGANCHE'];
+const esTipoEnganche = (tipo) => TIPOS_ENGANCHE.includes(tipo);
+const NOMBRE_TIPO_ENG = { 'PERNO ENGANCHE': 'Perno de enganche', 'PLATO ENGANCHE': 'Plato de enganche' };
+
+function opcionesTipoPerno(grupo) {
+  const tipos = grupo === 'enganche' ? TIPOS_ENGANCHE : ['PERNO SUPERCHUPA', 'TUERCA SUPERCHUPA'];
+  document.getElementById('pernoTipo').innerHTML = tipos.map(t => `<option value="${t}">${escapeHtml(NOMBRE_TIPO_ENG[t] || t)}</option>`).join('');
+}
+
+async function cargarTablaEnganche() {
+  document.getElementById('engancheContent').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando…</div>';
+  await cargarPernos();
+  renderEnganche();
+}
+
+function engancheFiltrados() {
+  const numero = normalizarNumero(document.getElementById('filEngNumero').value);
+  const tipo = document.getElementById('filEngTipo').value;
+  const estado = document.getElementById('filEngEstado').value;
+  const unidad = document.getElementById('filEngUnidad').value.trim().toLowerCase();
+  return pernosCache.filter(x => {
+    if (!esTipoEnganche(x.tipo)) return false;
+    if (numero && !normalizarNumero(x.numero).includes(numero)) return false;
+    if (tipo && x.tipo !== tipo) return false;
+    if (estado && x.estado !== estado) return false;
+    if (unidad && !String(x.unidad || '').toLowerCase().includes(unidad)) return false;
+    return true;
+  });
+}
+
+function renderEnganche() {
+  if (!document.getElementById('engancheContent')) return;
+  const regs = engancheFiltrados();
+  const c = fn => regs.filter(fn).length;
+  const colocados = x => x.estado === 'COLOCADO';
+  const sinCert = c(x => colocados(x) && !x.nCertificado);
+  const kpi = (lbl, val, clase) => `<div class="kpi ${clase || ''}"><div class="lbl">${escapeHtml(lbl)}</div><div class="val">${val}</div></div>`;
+  document.getElementById('kpisEnganche').innerHTML = `
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      ${kpi('Total (con filtros)', regs.length)}
+      ${kpi('Colocados', c(colocados), 'ok')}
+      ${kpi('En stock', c(x => x.estado === 'EN STOCK'))}
+      ${kpi('Unidades con elementos', new Set(regs.filter(colocados).map(x => x.unidad).filter(Boolean)).size)}
+    </div>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      ${kpi('Pernos colocados', c(x => colocados(x) && x.tipo === 'PERNO ENGANCHE'), 'ok')}
+      ${kpi('Platos colocados', c(x => colocados(x) && x.tipo === 'PLATO ENGANCHE'), 'ok')}
+      ${kpi('Colocados sin certificado', sinCert, sinCert ? 'danger' : 'ok')}
+      ${kpi('Retirados / baja', c(x => x.estado === 'RETIRADO' || x.estado === 'BAJA'), 'warn')}
+    </div>`;
+
+  const cont = document.getElementById('engancheContent');
+  if (!regs.length) {
+    cont.innerHTML = '<div class="tbl-card"><div class="empty">No hay pernos ni platos de enganche que coincidan con los filtros</div></div>';
+    return;
+  }
+  const orden = { 'COLOCADO': 0, 'EN STOCK': 1, 'RETIRADO': 2, 'BAJA': 3 };
+  const filas = regs.slice().sort((a, b) => String(a.unidad).localeCompare(String(b.unidad)) || (orden[a.estado] - orden[b.estado]) ||
+      a.tipo.localeCompare(b.tipo) || normalizarNumero(a.numero).localeCompare(normalizarNumero(b.numero), 'es', { numeric: true }))
+    .map(x => `
+    <tr>
+      <td class="nowrap"><strong>${escapeHtml(x.numero)}</strong></td>
+      <td class="nowrap">${escapeHtml(NOMBRE_TIPO_ENG[x.tipo] || x.tipo)}</td>
+      <td class="nowrap"><span class="pill ${ESTILO_ESTADO_PERNO[x.estado] || 'p-otro'}">${escapeHtml(x.estado)}</span></td>
+      <td class="nowrap">${escapeHtml(x.unidad || '—')}</td>
+      <td class="nowrap">${escapeHtml(x.fechaCert || '—')}</td>
+      <td class="nowrap">${x.nCertificado ? escapeHtml(x.nCertificado) : '<span style="color:var(--red-text);font-weight:600">FALTA</span>'}</td>
+      <td class="nowrap">${escapeHtml(String(x.np || '—'))}</td>
+      <td class="nowrap">${escapeHtml(String(x.transferencia || '—'))}</td>
+      <td class="nowrap">${escapeHtml(x.fechaColocacion || '—')}</td>
+      <td class="nowrap">${escapeHtml(x.nRetirado || '—')}</td>
+      <td style="white-space:normal;max-width:220px">${escapeHtml(x.articulo || '—')}</td>
+      <td style="white-space:pre-line;max-width:240px">${escapeHtml(x.observaciones || '—')}</td>
+      <td class="nowrap"><button class="btn-edit" onclick="abrirModalPerno(${x.fila})"><i class="ti ti-edit"></i> Editar</button></td>
+    </tr>`).join('');
+  cont.innerHTML = `
+    <div class="tbl-card"><div class="twrap" style="display:block"><table>
+      <thead><tr><th>N° de serie</th><th>Tipo</th><th>Estado</th><th>Unidad</th><th>F. cert./ensayo</th><th>N° certificado</th>
+        <th>N° NP</th><th>N° Transferencia</th><th>F. entrega</th><th>Reemplazó a</th><th>Artículo</th><th>Observaciones</th><th></th></tr></thead>
+      <tbody>${filas}</tbody>
+    </table></div></div>`;
+}
+
+function exportarEngancheExcel() {
+  const regs = engancheFiltrados();
+  if (!regs.length) { mostrarToast('No hay datos para exportar', 'err'); return; }
+  const ws = XLSX.utils.json_to_sheet(regs.map(x => ({
+    'N° de serie': x.numero, 'Tipo': NOMBRE_TIPO_ENG[x.tipo] || x.tipo, 'Código': x.codigo, 'Artículo': x.articulo,
+    'Estado': x.estado, 'Unidad': x.unidad, 'Fecha cert./ensayo': x.fechaCert, 'N° certificado': x.nCertificado,
+    'N° NP': x.np, 'N° Transferencia': x.transferencia, 'Fecha entrega': x.fechaColocacion, 'Reemplazó a N°': x.nRetirado,
+    'Responsable': x.responsable, 'Observaciones': x.observaciones
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Enganche');
+  XLSX.writeFile(wb, 'enganche_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+
+/*******************************************************
+ * TAB IZAJE — elementos de izaje. Se arma con los registros
+ * de "Trazabilidad" de categoría IZAJE: un renglón por N° de
+ * identificación, con su última entrega. El vencimiento del
+ * certificado se guarda en la columna "Fecha Venc. Prueba".
+ *******************************************************/
+const TIPOS_IZAJE = ['ESLINGA', 'GRILLETE', 'CADENA', 'CINCHA', 'FAJA', 'GANCHO'];
+function tipoIzajeDesdeTexto(articulo) {
+  const t = String(articulo || '').toUpperCase();
+  return TIPOS_IZAJE.find(x => t.includes(x)) || 'OTRO';
+}
+function estadoVencIzaje(fechaDDMMYYYY) {
+  const f = parseFechaDDMMYYYY(fechaDDMMYYYY);
+  if (!f) return 'SIN FECHA';
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const dias = Math.round((f - hoy) / 86400000);
+  if (dias < 0) return 'VENCIDO';
+  if (dias <= 30) return 'PRÓXIMO A VENCER';
+  return 'VIGENTE';
+}
+const ESTILO_VENC_IZAJE = { 'VIGENTE': 'p-cumplido', 'PRÓXIMO A VENCER': 'p-proceso', 'VENCIDO': 'p-rechazado', 'SIN FECHA': 'p-otro' };
+
+// Un elemento por N°: se queda con la entrega más reciente (y cuenta cuántas tuvo)
+function elementosIzaje() {
+  const porNumero = {};
+  trazabilidadCache.filter(r => r.categoria === 'IZAJE' && String(r.nElementoEntrega || '').trim()).forEach(r => {
+    const k = normalizarNumero(r.nElementoEntrega);
+    const f = parseFechaDDMMYYYY(r.fechaEntrega);
+    const t = f ? f.getTime() : 0;
+    if (!porNumero[k]) porNumero[k] = { r, t, entregas: 0 };
+    porNumero[k].entregas++;
+    if (t >= porNumero[k].t) { porNumero[k].r = r; porNumero[k].t = t; }
+  });
+  return Object.values(porNumero).map(o => Object.assign({}, o.r, {
+    tipoIzaje: tipoIzajeDesdeTexto(o.r.articulo), estadoVenc: estadoVencIzaje(o.r.fechaVencPrueba), entregas: o.entregas
+  }));
+}
+
+async function cargarTablaIzaje() {
+  document.getElementById('izajeContent').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando…</div>';
+  await cargarTrazabilidad();
+  renderIzaje();
+}
+
+function izajeFiltrados(todos) {
+  const numero = normalizarNumero(document.getElementById('filIzNumero').value);
+  const tipo = document.getElementById('filIzTipo').value;
+  const venc = document.getElementById('filIzVenc').value;
+  const equipo = document.getElementById('filIzEquipo').value.trim().toLowerCase();
+  return todos.filter(x => {
+    if (numero && !normalizarNumero(x.nElementoEntrega).includes(numero)) return false;
+    if (tipo && x.tipoIzaje !== tipo) return false;
+    if (venc && x.estadoVenc !== venc) return false;
+    if (equipo && !String(x.patenteDestino || x.destino || '').toLowerCase().includes(equipo)) return false;
+    return true;
+  });
+}
+
+function renderIzaje() {
+  if (!document.getElementById('izajeContent')) return;
+  const todos = elementosIzaje();
+  const selTipo = document.getElementById('filIzTipo');
+  const tipoElegido = selTipo.value;
+  selTipo.innerHTML = '<option value="">Todos</option>' + [...new Set(todos.map(x => x.tipoIzaje))].sort()
+    .map(t => `<option ${t === tipoElegido ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+  const regs = izajeFiltrados(todos);
+  const c = fn => regs.filter(fn).length;
+  const vencidos = c(x => x.estadoVenc === 'VENCIDO'), sinCert = c(x => !String(x.nCertificado || '').trim());
+  const kpi = (lbl, val, clase) => `<div class="kpi ${clase || ''}"><div class="lbl">${escapeHtml(lbl)}</div><div class="val">${val}</div></div>`;
+  document.getElementById('kpisIzaje').innerHTML = `
+    <div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Elementos (con filtros)', regs.length)}
+      ${kpi('Certificado vigente', c(x => x.estadoVenc === 'VIGENTE'), 'ok')}
+      ${kpi('Próximos a vencer (30 días)', c(x => x.estadoVenc === 'PRÓXIMO A VENCER'), 'warn')}
+      ${kpi('Vencidos', vencidos, vencidos ? 'danger' : 'ok')}
+      ${kpi('Sin certificado', sinCert, sinCert ? 'danger' : 'ok')}
+    </div>`;
+  const cont = document.getElementById('izajeContent');
+  if (!regs.length) {
+    cont.innerHTML = '<div class="tbl-card"><div class="empty">No hay elementos de izaje que coincidan con los filtros</div></div>';
+    return;
+  }
+  const orden = { 'VENCIDO': 0, 'PRÓXIMO A VENCER': 1, 'SIN FECHA': 2, 'VIGENTE': 3 };
+  const filas = regs.slice().sort((a, b) => (orden[a.estadoVenc] - orden[b.estadoVenc]) ||
+      normalizarNumero(a.nElementoEntrega).localeCompare(normalizarNumero(b.nElementoEntrega), 'es', { numeric: true }))
+    .map(x => `
+    <tr>
+      <td class="nowrap"><strong>${escapeHtml(x.nElementoEntrega)}</strong></td>
+      <td class="nowrap">${escapeHtml(x.tipoIzaje)}</td>
+      <td style="white-space:normal;max-width:260px">${escapeHtml(x.articulo || '')}</td>
+      <td class="nowrap">${escapeHtml(x.patenteDestino || x.destino || '—')}</td>
+      <td class="nowrap">${escapeHtml(x.fechaCertificacion || '—')}</td>
+      <td class="nowrap">${String(x.nCertificado || '').trim() ? escapeHtml(x.nCertificado) : '<span style="color:var(--red-text);font-weight:600">FALTA</span>'}</td>
+      <td class="nowrap">${escapeHtml(x.fechaVencPrueba || '—')}</td>
+      <td class="nowrap"><span class="pill ${ESTILO_VENC_IZAJE[x.estadoVenc]}">${escapeHtml(x.estadoVenc)}</span></td>
+      <td class="nowrap">${escapeHtml(String(x.np))}</td>
+      <td class="nowrap">${escapeHtml(String(x.transferencia || '—'))}</td>
+      <td class="nowrap">${escapeHtml(x.fechaEntrega || '—')}</td>
+      <td class="nowrap" style="text-align:center">${x.entregas}</td>
+    </tr>`).join('');
+  cont.innerHTML = `
+    <div class="tbl-card"><div class="twrap" style="display:block"><table>
+      <thead><tr><th>N° identificación</th><th>Tipo</th><th>Artículo</th><th>Equipo / patente</th><th>F. certificación</th><th>N° certificado</th>
+        <th>Vence</th><th>Estado certificado</th><th>N° NP</th><th>N° Transferencia</th><th>F. entrega</th><th>Entregas</th></tr></thead>
+      <tbody>${filas}</tbody>
+    </table></div></div>`;
+}
+
+function exportarIzajeExcel() {
+  const regs = izajeFiltrados(elementosIzaje());
+  if (!regs.length) { mostrarToast('No hay datos para exportar', 'err'); return; }
+  const ws = XLSX.utils.json_to_sheet(regs.map(x => ({
+    'N° identificación': x.nElementoEntrega, 'Tipo': x.tipoIzaje, 'Artículo': x.articulo, 'Equipo / patente': x.patenteDestino || x.destino,
+    'Fecha certificación': x.fechaCertificacion, 'N° certificado': x.nCertificado, 'Vencimiento certificado': x.fechaVencPrueba,
+    'Estado certificado': x.estadoVenc, 'N° NP': x.np, 'N° Transferencia': x.transferencia, 'Fecha entrega': x.fechaEntrega,
+    'Cantidad de entregas': x.entregas, 'Responsable entrega': x.responsableEntrega, 'Usuario': x.usuario
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Izaje');
+  XLSX.writeFile(wb, 'izaje_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+}
+
 function abrirModalPerno(fila) {
   const x = pernosCache.find(p => p.fila === fila);
   if (!x) return;
@@ -2986,6 +3271,7 @@ function abrirModalPerno(fila) {
   document.getElementById('pernoModalTitulo').innerHTML = '<i class="ti ti-tool"></i> Editar elemento';
   document.getElementById('pernoModalSub').textContent = (x.articulo || x.tipo) + (x.np ? ' · NP ' + x.np : '');
   const num = document.getElementById('pernoNumero'); num.value = x.numero; num.disabled = true;
+  opcionesTipoPerno(esTipoEnganche(x.tipo) ? 'enganche' : 'pernos');
   const tipo = document.getElementById('pernoTipo'); tipo.value = x.tipo; tipo.disabled = true;
   document.getElementById('pernoMaterial').value = x.material || '';
   document.getElementById('pernoFechaCert').value = isoDesdeDDMMYYYY(x.fechaCert);
@@ -2999,13 +3285,15 @@ function abrirModalPerno(fila) {
   document.getElementById('pernoModalOverlay').classList.add('open');
 }
 
-function abrirModalPernoNuevo() {
+function abrirModalPernoNuevo(grupo) {
   pernoEnEdicion = null;
-  document.getElementById('pernoModalTitulo').innerHTML = '<i class="ti ti-tool"></i> Nuevo elemento';
+  const enganche = grupo === 'enganche';
+  opcionesTipoPerno(enganche ? 'enganche' : 'pernos');
+  document.getElementById('pernoModalTitulo').innerHTML = '<i class="ti ti-' + (enganche ? 'link' : 'tool') + '"></i> Nuevo elemento' + (enganche ? ' de enganche' : '');
   document.getElementById('pernoModalSub').textContent = 'Queda EN STOCK hasta que se entregue con una nota de pedido';
   const num = document.getElementById('pernoNumero'); num.value = ''; num.disabled = false;
-  const tipo = document.getElementById('pernoTipo'); tipo.value = 'PERNO SUPERCHUPA'; tipo.disabled = false;
-  document.getElementById('pernoMaterial').value = 'SAE 4140';
+  const tipo = document.getElementById('pernoTipo'); tipo.value = enganche ? 'PERNO ENGANCHE' : 'PERNO SUPERCHUPA'; tipo.disabled = false;
+  document.getElementById('pernoMaterial').value = enganche ? '' : 'SAE 4140';
   document.getElementById('pernoFechaCert').value = '';
   document.getElementById('pernoCertificado').value = '';
   document.getElementById('pernoCampoEstado').style.display = 'none';
@@ -3050,6 +3338,7 @@ async function guardarPerno() {
     cerrarModalPerno();
     await cargarPernos();
     renderPernos();
+    renderEnganche();
   } catch (err) {
     mostrarToast('Error al guardar: ' + err.message, 'err');
   } finally {
