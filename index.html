@@ -314,7 +314,7 @@ body.modo-lectura .btn-edit{display:none!important}
   <div class="hleft">
     <span class="logo-badge">GRIFFOULIERE</span>
     <span class="htitle">Notas de Pedido</span>
-    <span class="hsub">Tablero de gestión · mostrando 2026 en adelante · <span title="Versión del tablero">v22.12.26-c</span></span>
+    <span class="hsub">Tablero de gestión · mostrando 2026 en adelante · <span title="Versión del tablero">v22.12.26-d</span></span>
   </div>
   <div class="user-bar">
     <span class="uname" id="userNombre">—</span>
@@ -3016,7 +3016,7 @@ function renderPernos() {
       <td class="nowrap">${escapeHtml(x.nSra || '—')}</td>
       <td class="nowrap">${escapeHtml(x.responsable || '—')}</td>
       <td style="white-space:pre-line;max-width:240px">${escapeHtml(x.observaciones || '—')}</td>
-      <td class="nowrap"><button class="btn-edit" onclick="abrirModalPerno(${x.fila})"><i class="ti ti-edit"></i> Editar</button></td>
+      <td class="nowrap"><button class="btn-edit" onclick="abrirModalPerno(${x.fila}, '${escapeHtml(x.hoja || 'Pernos')}')"><i class="ti ti-edit"></i> Editar</button></td>
     </tr>`).join('');
   cont.innerHTML = `
     <div class="tbl-card"><div class="twrap" style="display:block"><table>
@@ -3041,9 +3041,10 @@ function exportarPernosExcel() {
 
 /*******************************************************
  * TAB ENGANCHE — pernos de enganche (king pin) y platos de
- * enganche (quinta rueda). Usa el mismo registro maestro que
- * los pernos (hoja "Pernos"), con tipo PERNO ENGANCHE o
- * PLATO ENGANCHE. Se alimenta solo desde la Trazabilidad.
+ * enganche (quinta rueda). Registro maestro en la hoja
+ * "Enganche" del Sheet (mismas columnas que "Pernos"), con
+ * tipo PERNO ENGANCHE o PLATO ENGANCHE. Se alimenta solo
+ * desde la Trazabilidad.
  *******************************************************/
 const TIPOS_ENGANCHE = ['PERNO ENGANCHE', 'PLATO ENGANCHE'];
 const esTipoEnganche = (tipo) => TIPOS_ENGANCHE.includes(tipo);
@@ -3098,7 +3099,9 @@ function renderEnganche() {
 
   const cont = document.getElementById('engancheContent');
   if (!regs.length) {
-    cont.innerHTML = '<div class="tbl-card"><div class="empty">No hay pernos ni platos de enganche que coincidan con los filtros</div></div>';
+    const ninguno = !pernosCache.some(x => esTipoEnganche(x.tipo));
+    cont.innerHTML = '<div class="tbl-card"><div class="empty">No hay pernos ni platos de enganche que coincidan con los filtros' +
+      (ninguno ? ' — si la pestaña "Enganche" del Sheet todavía no existe, ejecutá setupEnganche() en Apps Script' : '') + '</div></div>';
     return;
   }
   const orden = { 'COLOCADO': 0, 'EN STOCK': 1, 'RETIRADO': 2, 'BAJA': 3 };
@@ -3118,7 +3121,7 @@ function renderEnganche() {
       <td class="nowrap">${escapeHtml(x.nRetirado || '—')}</td>
       <td style="white-space:normal;max-width:220px">${escapeHtml(x.articulo || '—')}</td>
       <td style="white-space:pre-line;max-width:240px">${escapeHtml(x.observaciones || '—')}</td>
-      <td class="nowrap"><button class="btn-edit" onclick="abrirModalPerno(${x.fila})"><i class="ti ti-edit"></i> Editar</button></td>
+      <td class="nowrap"><button class="btn-edit" onclick="abrirModalPerno(${x.fila}, '${escapeHtml(x.hoja || 'Pernos')}')"><i class="ti ti-edit"></i> Editar</button></td>
     </tr>`).join('');
   cont.innerHTML = `
     <div class="tbl-card"><div class="twrap" style="display:block"><table>
@@ -3264,8 +3267,9 @@ function exportarIzajeExcel() {
   XLSX.writeFile(wb, 'izaje_' + new Date().toISOString().slice(0, 10) + '.xlsx');
 }
 
-function abrirModalPerno(fila) {
-  const x = pernosCache.find(p => p.fila === fila);
+// fila + hoja: "Pernos" y "Enganche" son hojas distintas del Sheet (la misma fila puede existir en las dos)
+function abrirModalPerno(fila, hoja) {
+  const x = pernosCache.find(p => p.fila === fila && (p.hoja || 'Pernos') === (hoja || 'Pernos'));
   if (!x) return;
   pernoEnEdicion = x;
   document.getElementById('pernoModalTitulo').innerHTML = '<i class="ti ti-tool"></i> Editar elemento';
@@ -3327,7 +3331,7 @@ async function guardarPerno() {
   btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     if (pernoEnEdicion) {
-      await apiGet({ action: 'actualizarPerno', fila: pernoEnEdicion.fila, material: v('pernoMaterial'), fechaCert: v('pernoFechaCert'),
+      await apiGet({ action: 'actualizarPerno', fila: pernoEnEdicion.fila, hoja: pernoEnEdicion.hoja || 'Pernos', numero: pernoEnEdicion.numero, material: v('pernoMaterial'), fechaCert: v('pernoFechaCert'),
         nCertificado: v('pernoCertificado'), estado: v('pernoEstado'), unidad: v('pernoUnidad'), observaciones: v('pernoObservaciones'), np: v('pernoNp'), ...extraPernoParams(v) });
       mostrarToast('Elemento actualizado', 'ok');
     } else {
